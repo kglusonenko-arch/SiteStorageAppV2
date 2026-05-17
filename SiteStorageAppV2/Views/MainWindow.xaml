@@ -1,0 +1,191 @@
+﻿<Window x:Class="SiteStorageAppV2.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        mc:Ignorable="d"
+        Title="Хранилище сайтов V2"
+        Height="650"
+        Width="1100"
+        WindowStartupLocation="CenterScreen">
+
+    <Window.Resources>
+        <BooleanToVisibilityConverter x:Key="BoolToVisibilityConverter"/>
+    </Window.Resources>
+
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <TextBlock Text="{Binding Header}"
+                   FontSize="18"
+                   FontWeight="Bold"
+                   Margin="0,0,0,10"/>
+
+        <TabControl Grid.Row="1">
+            <TabItem Header="Сайты">
+                <Grid Margin="8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="2*"/>
+                        <ColumnDefinition Width="3*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <GroupBox Header="Список сайтов" Margin="4">
+                        <ListBox ItemsSource="{Binding Sites}"
+                                 SelectedItem="{Binding SelectedSite}"
+                                 DisplayMemberPath="Name"/>
+                    </GroupBox>
+
+                    <GroupBox Header="Данные сайта"
+                              Grid.Column="1"
+                              Margin="4">
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="8">
+                                <TextBlock Text="Название"/>
+                                <TextBox Margin="0,4,0,6"
+                                         Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <TextBlock Text="URL"/>
+                                <TextBox Margin="0,4,0,6"
+                                         Text="{Binding Url, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <TextBlock Text="API путь"/>
+                                <TextBox Margin="0,4,0,6"
+                                         Text="{Binding ApiPath, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <TextBlock Text="Описание"/>
+                                <TextBox Margin="0,4,0,10"
+                                         Height="70"
+                                         AcceptsReturn="True"
+                                         TextWrapping="Wrap"
+                                         Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}"/>
+
+                                <Button Content="Добавить сайт"
+                                        Margin="0,0,0,6"
+                                        Command="{Binding AddSiteCommand}"
+                                        IsEnabled="{Binding IsAdmin}"/>
+
+                                <Button Content="Удалить сайт"
+                                        Margin="0,0,0,6"
+                                        Command="{Binding DeleteSiteCommand}"
+                                        IsEnabled="{Binding IsAdmin}"/>
+
+                                <Button Content="Добавить в избранное"
+                                        Margin="0,0,0,6"
+                                        Command="{Binding AddFavoriteCommand}"/>
+
+                                <Button Content="Получить HTTP ответ"
+                                        Command="{Binding SendHttpCommand}"/>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </GroupBox>
+
+                    <Grid Grid.Column="2" Margin="4">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="2*"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <GroupBox Header="Полезная информация для пользователя"
+                                  Grid.Row="0"
+                                  Margin="0,0,0,8">
+                            <TextBox Margin="8"
+                                     Text="{Binding SummaryText}"
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     Height="100"
+                                     VerticalScrollBarVisibility="Auto"
+                                     Background="#FFFDEDB3"/>
+                        </GroupBox>
+
+                        <GroupBox Header="Текст ответа"
+                                  Grid.Row="1"
+                                  Margin="0,0,0,8">
+                            <TextBox Margin="8"
+                                     Text="{Binding ResponseText}"
+                                     AcceptsReturn="True"
+                                     TextWrapping="Wrap"
+                                     VerticalScrollBarVisibility="Auto"/>
+                        </GroupBox>
+
+                        <TextBlock Grid.Row="2"
+                                   Text="Изображение ответа"
+                                   FontWeight="Bold"
+                                   Margin="4"/>
+
+                        <Border Grid.Row="3"
+                                BorderBrush="Gray"
+                                BorderThickness="1"
+                                Margin="4"
+                                Padding="6">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto"
+                                          HorizontalScrollBarVisibility="Auto">
+                                <Image Source="{Binding ResponseImage}"
+                                       Stretch="Uniform"
+                                       Visibility="{Binding IsImageVisible, Converter={StaticResource BoolToVisibilityConverter}}"/>
+                            </ScrollViewer>
+                        </Border>
+                    </Grid>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Избранное">
+                <Grid Margin="8">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <DataGrid ItemsSource="{Binding Favorites}"
+                              SelectedItem="{Binding SelectedFavorite}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True"
+                              Margin="0,0,0,10">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Сайт" Binding="{Binding SiteItem.Name}" Width="200"/>
+                            <DataGridTextColumn Header="URL" Binding="{Binding SiteItem.Url}" Width="*"/>
+                            <DataGridTextColumn Header="API путь" Binding="{Binding SiteItem.ApiPath}" Width="180"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+
+                    <Button Grid.Row="1"
+                            Content="Удалить из избранного"
+                            Width="170"
+                            Height="30"
+                            HorizontalAlignment="Left"
+                            Command="{Binding RemoveFavoriteCommand}"/>
+                </Grid>
+            </TabItem>
+
+            <TabItem Header="Мои логи">
+                <Grid Margin="8">
+                    <DataGrid ItemsSource="{Binding Logs}"
+                              AutoGenerateColumns="False"
+                              IsReadOnly="True">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="Дата и время" Binding="{Binding CreatedAt}" Width="180"/>
+                            <DataGridTextColumn Header="Действие" Binding="{Binding Action}" Width="*"/>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </Grid>
+            </TabItem>
+        </TabControl>
+
+        <StackPanel Grid.Row="2"
+                    Orientation="Horizontal"
+                    Margin="4">
+            <TextBlock Text="Тестовые аккаунты: admin/admin, user/user"
+                       VerticalAlignment="Center"/>
+            <Button Content="Обновить данные"
+                    Width="130"
+                    Margin="12,0,0,0"
+                    Command="{Binding RefreshCommand}"/>
+        </StackPanel>
+    </Grid>
+</Window>
